@@ -11,9 +11,31 @@
 <meta property="og:title" content="Flisk Studio: photos and PDFs in your browser">
 <meta property="og:description" content="Resize photos and merge, shrink and watermark PDFs. Nothing is uploaded.">
 <meta property="og:url" content="https://studio.flisk.si/">
+<style>
+:root { --accent: #2f9e5b; }
+.next-cta { display: inline-block; padding: 0.5rem 1rem; }
+/* next-cta: the one thing a visitor most likely does next gets a spinning border (GEL guard: next-cta). */
+@property --next-cta-angle { syntax: "<angle>"; inherits: false; initial-value: 0deg; }
+.next-cta {
+  --next-cta-1: var(--accent, currentColor);
+  --next-cta-2: var(--accent-2, var(--next-cta-1));
+  --next-cta-3: var(--accent-3, var(--next-cta-2));
+  --next-cta-fill: var(--surface, Canvas);
+  border: 2px solid transparent;
+  border-radius: var(--radius, 8px);
+  background:
+    linear-gradient(var(--next-cta-fill), var(--next-cta-fill)) padding-box,
+    conic-gradient(from var(--next-cta-angle), var(--next-cta-1), var(--next-cta-2), var(--next-cta-3), var(--next-cta-1)) border-box;
+  animation: next-cta-spin 3s linear infinite;
+}
+@keyframes next-cta-spin { to { --next-cta-angle: 360deg; } }
+@media (prefers-reduced-motion: reduce) {
+  .next-cta { animation: none; }
+}
+</style>
 </head>
 <body>
-<div id="root"><h1>Local Studio</h1><p>Photos and PDFs, processed in your browser. Nothing is uploaded.</p><p><a href="#start">Pick your files</a></p></div>
+<div id="root"><h1>Local Studio</h1><p>Photos and PDFs, processed in your browser. Nothing is uploaded.</p><p><a class="next-cta" data-next-cta href="#start">Pick your files</a></p></div>
 <script type="module" src="/src/main.jsx"></script>
 </body>
 </html>
