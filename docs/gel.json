@@ -34,7 +34,13 @@
     "sonar-patterns": "block",
     "worker-site-hygiene": "report",
     "package-metadata": "report",
-    "wrangler-observability": "report"
+    "wrangler-observability": "report",
+    "html-a11y-basics": "report",
+    "debug-statements": "report",
+    "env-example-parity": "report",
+    "seo-meta": "report",
+    "site-files": "report",
+    "legal-pages": "report"
   },
   "north_star": {
     "metric": "how many times smaller 25 photos (3000x2000 JPEG) get when resized to Web 1200 in the browser",
