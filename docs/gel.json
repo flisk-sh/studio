@@ -31,7 +31,10 @@
     "queue-cost-budget": "block",
     "queue-main-duplicates": "block",
     "queue-required-satisfiable": "block",
-    "sonar-patterns": "block"
+    "sonar-patterns": "block",
+    "worker-site-hygiene": "report",
+    "package-metadata": "report",
+    "wrangler-observability": "report"
   },
   "north_star": {
     "metric": "how many times smaller 25 photos (3000x2000 JPEG) get when resized to Web 1200 in the browser",
