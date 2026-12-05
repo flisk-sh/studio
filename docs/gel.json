@@ -41,7 +41,8 @@
     "seo-meta": "report",
     "site-files": "report",
     "legal-pages": "report",
-    "repeat-fix": "report"
+    "repeat-fix": "report",
+    "crawl-trap": "report"
   },
   "north_star": {
     "metric": "how many times smaller 25 photos (3000x2000 JPEG) get when resized to Web 1200 in the browser",
