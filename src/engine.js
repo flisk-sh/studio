@@ -73,7 +73,7 @@ export async function photoBatch(files, o, say) {
     const bmp = await createImageBitmap(f);
     let sw = bmp.width, sh = bmp.height, sx = 0, sy = 0, w, h;
     if (o.square) { const s = Math.min(sw, sh); sx = (sw - s) / 2; sy = (sh - s) / 2; sw = sh = s; w = h = Math.min(o.size, s); }
-    else { const k = Math.min(1, o.size / Math.max(sw, sh)); w = Math.round(sw * k); h = Math.round(sh * k); }
+    else { const k = Math.min(1, o.size / Math.max(sw, sh)); w = Math.max(1, Math.round(sw * k)); h = Math.max(1, Math.round(sh * k)); }
     const c = resample(bmp, sx, sy, sw, sh, w, h, o.format === 'jpg'); bmp.close();
     const g = c.getContext('2d');
     stamp(g, w, h, o.mark, o.unlocked);
