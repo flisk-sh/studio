@@ -147,7 +147,8 @@ function Downloads({result}) {
 const ICONS = {photo: PhotoIcon, editor: PaintBrushIcon, merge: DocumentDuplicateIcon, shrink: ArrowsPointingInIcon, mark: PencilSquareIcon};
 const RESOURCES = [['Source', 'https://github.com/flisk-sh/studio'], ['Flisk', 'https://flisk.si/'], ['Report a problem', 'https://github.com/flisk-sh/studio/issues']];
 
-const startTask = () => { const h = location.hash.slice(1); return ['photo', 'editor', 'merge', 'shrink', 'mark'].includes(h) ? h : 'photo'; };
+// #editor/crop is the Editor task; Editor.jsx reads the tool after the slash.
+const startTask = () => { const h = location.hash.slice(1).split('/')[0]; return ['photo', 'editor', 'merge', 'shrink', 'mark'].includes(h) ? h : 'photo'; };
 
 export default function App() {
   const unlocked = unlockedAtLoad;
