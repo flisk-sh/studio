@@ -15,6 +15,8 @@ const LOOKS = [['Original', NEUTRAL], ['Vivid', {...NEUTRAL, contrast: 112, satu
 // Only chat may command Studio, and only from its own origin (a local one for development).
 const isChat = (o) => o === 'https://chat.flisk.si' || /^http:\/\/localhost(:\d+)?$/.test(o);
 const HISTORY = 8;
+// #editor/<tool> picks the tool, so a link (chat's Crop or Resize plugin) opens the one it names.
+const linkedTool = () => (location.hash.match(/^#editor\/(crop|turn|adjust|size|text)$/) || [])[1];
 const BEHIND = [['White', '#ffffff'], ['Black', '#000000'], ['Grey', '#9aa0a6'], ['Blue', '#2b6cff'], ['Green', '#2f9e5b'], ['Yellow', '#ffd400'], ['Red', '#e53935']];
 const thumbs = new WeakMap();
 const thumb = (c) => { let u = thumbs.get(c); if (!u) { const k = Math.min(1, 44 / Math.max(c.width, c.height)), t = document.createElement('canvas'); t.width = Math.max(1, Math.round(c.width * k)); t.height = Math.max(1, Math.round(c.height * k)); t.getContext('2d').drawImage(c, 0, 0, t.width, t.height); u = t.toDataURL(); thumbs.set(c, u); } return u; };
@@ -35,7 +37,7 @@ export default function Editor() {
   const [hist, setHist] = useState({past: [], cur: null, future: []});
   const [name, setName] = useState('photo');
   const [note, setNote] = useState('');
-  const [tool, setTool] = useState('bg');
+  const [tool, setTool] = useState(() => linkedTool() || 'bg');
   const [adj, setAdj] = useState(NEUTRAL);
   const [zoom, setZoom] = useState(null), [fitScale, setFitScale] = useState(1);
   const [crop, setCrop] = useState(null), [ratio, setRatio] = useState('free');
@@ -147,6 +149,11 @@ export default function Editor() {
   const dupSel = () => { if (!picked.length) return; const copies = picked.map((l) => ({...l, id: Date.now() + Math.random(), x: l.x + 24, y: l.y + 24})); lpush(layers.concat(copies)); setSel(copies.map((l) => l.id)); };
   const applyPieces = () => commit(flat(), 'Pieces applied.', moved ? null : cur.__bg);
   const pickTool = (id) => { if (tool === 'pieces' && dirty && layers) applyPieces(); setTool(id); };
+  const pickRef = useRef(pickTool); pickRef.current = pickTool;
+  useEffect(() => {
+    const onHash = () => { const t = linkedTool(); if (t) pickRef.current(t); };
+    window.addEventListener('hashchange', onHash); return () => window.removeEventListener('hashchange', onHash);
+  }, []);
   const bringBack = () => { commit(copyCanvas(cur.__bg), 'The background is back. Remove it again with other settings, or use the Brush to bring back only some of it.', cur.__bg); setFormat('png'); };
   const behind = (color) => { commit(fillBehind(tool === 'pieces' && layers ? flat() : cur, color), 'Colour added behind the picture.', null); };
   const BackRow = () => hasBg ? <Button label="Put background back" size="sm" variant="secondary" icon={<ArrowUturnLeftIcon width="16" height="16" />} onClick={bringBack} /> : null;

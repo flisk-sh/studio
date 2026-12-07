@@ -14,6 +14,8 @@ Resize, compress and watermark photos and PDFs in your browser. Your files never
 | Shrink PDFs | Make big PDFs small. Pages are re-drawn as images, which also removes hidden text and metadata, so the text can no longer be selected. |
 | Watermark PDFs | Put your text across every page. |
 
+A link can open the Editor on one tool: `#editor/crop`, `#editor/turn` (rotate and flip), `#editor/adjust`, `#editor/size` (resize) or `#editor/text`.
+
 After each run you see the result (thumbnails or the PDF itself, with sizes) and download it from there.
 
 ## Private by design
