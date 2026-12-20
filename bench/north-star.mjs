@@ -2,15 +2,15 @@
 // "Web 1200" in the browser; value is bytes before / bytes after (the shrink factor), the baseline is 1 (no change).
 // Run: bun bench/north-star.mjs  (builds, measures in Chromium, writes bench/north-star.json)
 import {chromium} from '@playwright/test';
-import {spawn, execFileSync} from 'node:child_process';
+import {build, preview} from 'vite';
 import {writeFileSync} from 'node:fs';
 import {give, process as processBtn, done, setSize} from '../tests/helpers.js';
 
 const PORT = 4174, N = 25;
-execFileSync('bunx', ['vite', 'build'], {stdio: 'ignore'});
-const server = spawn('bunx', ['vite', 'preview', '--port', String(PORT), '--strictPort'], {stdio: 'ignore'});
+// Vite's own API, so no program is looked up on PATH.
+await build({logLevel: 'silent'});
+const server = await preview({logLevel: 'silent', preview: {port: PORT, strictPort: true}});
 try {
-  for (let i = 0; i < 50; i++) { try { if ((await fetch(`http://localhost:${PORT}/`)).ok) break; } catch {} await new Promise((r) => setTimeout(r, 200)); }
   const browser = await chromium.launch();
   const page = await browser.newPage();
   await page.route(/flisk\.(si|sh)\//, (r) => r.abort());
@@ -26,4 +26,4 @@ try {
   const out = {value: +(before / after).toFixed(2), baseline: 1, unit: 'x smaller', before_kb: before, after_kb: after, measuredAt: new Date().toISOString(), run: process.env.GITHUB_RUN_ID ? `https://github.com/${process.env.GITHUB_REPOSITORY}/actions/runs/${process.env.GITHUB_RUN_ID}` : 'local'};
   writeFileSync(new URL('./north-star.json', import.meta.url), JSON.stringify(out, null, 2) + '\n');
   console.log(JSON.stringify(out));
-} finally { server.kill(); }
+} finally { await server.close(); }

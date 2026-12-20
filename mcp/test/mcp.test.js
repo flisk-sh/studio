@@ -8,12 +8,13 @@ import {fileURLToPath} from 'node:url';
 import sharp from 'sharp';
 import {PDFDocument} from 'pdf-lib';
 import {Client} from '@modelcontextprotocol/sdk/client/index.js';
-import {StdioClientTransport} from '@modelcontextprotocol/sdk/client/stdio.js';
+import {StdioClientTransport, getDefaultEnvironment} from '@modelcontextprotocol/sdk/client/stdio.js';
 
 const here = dirname(fileURLToPath(import.meta.url));
-async function connect() {
+async function connect(env = {}) {
   const client = new Client({name: 'test', version: '0'});
-  await client.connect(new StdioClientTransport({command: process.execPath, args: [join(here, '..', 'server.js')]}));
+  // The client passes on only a few variables; the server needs the same temp folder as the tests.
+  await client.connect(new StdioClientTransport({command: process.execPath, args: [join(here, '..', 'server.js')], env: {...getDefaultEnvironment(), TMPDIR: tmpdir(), ...env}}));
   return client;
 }
 const json = (r) => JSON.parse(r.content[0].text);
@@ -95,4 +96,41 @@ test('a bad file gives an error result, not a crash', async () => {
   const dir = await mkdtemp(join(tmpdir(), 'studio-')); const c = await connect(); await writeFile(join(dir, 'x.pdf'), 'hello');
   const r = await c.callTool({name: 'pdf_info', arguments: {path: join(dir, 'x.pdf')}}); assert.equal(r.isError, true);
   assert.match(r.content[0].text, /Failed/); await c.close();
+});
+
+test('paths outside the allowed folders, hidden ones and links that lead out are refused', async (t) => {
+  const dir = await mkdtemp(join(tmpdir(), 'studio-'));
+  t.after(() => rm(dir, {recursive: true, force: true}));
+  const c = await connect();
+  t.after(() => c.close());
+  const call = (name, args) => c.callTool({name, arguments: args});
+  const refused = async (name, args) => {
+    const r = await call(name, args);
+    assert.equal(r.isError, true, `${name} ${JSON.stringify(args)}`);
+    assert.match(r.content[0].text, /may use/);
+  };
+  const a = join(dir, 'a.pdf');
+  await writeFile(a, await pdf(1));
+  await writeFile(join(dir, '.secret.pdf'), await pdf(1));
+  await symlink('/etc', join(dir, 'etc'));
+  await symlink('/flisk-studio-nowhere/x.pdf', join(dir, 'dangling.pdf'));
+
+  await refused('pdf_info', {path: '/etc/hosts'});
+  await refused('pdf_info', {path: join(dir, '..', '..', '..', '..', '..', '..', '..', 'etc', 'hosts')});
+  await refused('pdf_info', {path: join(dir, '.secret.pdf')});
+  await refused('pdf_info', {path: join(dir, 'etc', 'hosts')});
+  await refused('resize_photos', {paths: ['/etc/hosts'], outDir: dir});
+  await refused('merge_pdfs', {paths: [a, a], out: '/flisk-studio-nowhere/m.pdf'});
+  await refused('merge_pdfs', {paths: [a, a], out: join(dir, '.m.pdf')});
+  await refused('merge_pdfs', {paths: [a, '/etc/hosts'], out: join(dir, 'm.pdf')});
+  await refused('watermark_pdf', {path: a, text: 'x', out: join(dir, 'dangling.pdf'), overwrite: true});
+  await refused('watermark_pdf', {path: a, text: 'x', out: join(dir, 'etc', 'w.pdf')});
+});
+
+test('FLISK_STUDIO_DIRS adds a folder', async (t) => {
+  const c = await connect({FLISK_STUDIO_DIRS: '/etc'});
+  t.after(() => c.close());
+  const r = await c.callTool({name: 'pdf_info', arguments: {path: '/etc/hosts'}});
+  assert.equal(r.isError, true); // not a PDF, but no longer refused for where it is
+  assert.doesNotMatch(r.content[0].text, /may use/);
 });

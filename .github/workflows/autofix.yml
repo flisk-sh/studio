@@ -41,13 +41,13 @@ jobs:
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 22
-      - run: bun install --frozen-lockfile
+      - run: bun install --frozen-lockfile --ignore-scripts
       - uses: anthropics/claude-code-action@8691f69327002595490e21392d8cf8d0308763df # v1
         with:
           anthropic_api_key: ${{ secrets.ANTHROPIC_API_KEY }}
           claude_args: >-
             --max-turns 30
-            --allowedTools "Read,Glob,Grep,Edit,Write,Bash(bun run build),Bash(npx playwright test:*),Bash(git diff:*),Bash(git status)"
+            --allowedTools "Read,Glob,Grep,Edit,Write,Bash(bun run build),Bash(bun run test:*),Bash(git diff:*),Bash(git status)"
           prompt: |
             You fix bugs in Flisk Studio, a browser app that resizes photos and merges, shrinks and watermarks PDFs. Read AGENTS notes in README.md first.
 
@@ -65,7 +65,7 @@ jobs:
             - Add or extend a test in tests/ (Playwright, see tests/studio.spec.js and tests/helpers.js) that fails without your fix and passes with it.
             - No network calls, no eval, no new scripts or URLs. Files must never leave the computer.
             - Do not edit package.json, lock files, index.html, public/, wrangler.toml, scripts/ or .github/.
-            - Run `bun run build` and the relevant tests before you finish.
+            - Run `bun run build` and the relevant tests (`bun run test <file>`) before you finish.
             - Do not commit or push. Leave your changes in the working tree.
             If you cannot reproduce the problem or it needs a bigger change, change nothing and say why.
       - id: patch
@@ -102,16 +102,17 @@ jobs:
       - name: Policy (trusted script from main, not from the patch)
         id: policy
         continue-on-error: true
-        run: node scripts/autofix-policy.mjs fix.patch | tee policy.txt
+        shell: bash # pipefail: without it tee hides a refusal and the patch counts as allowed
+        run: node scripts/autofix-policy.mjs < fix.patch | tee policy.txt
       - name: Apply, build, test
         id: tests
         if: steps.policy.outcome == 'success'
         continue-on-error: true
         run: |
           git apply --index fix.patch
-          bun install --frozen-lockfile
-          npx playwright install --with-deps chromium
-          npx playwright test
+          bun install --frozen-lockfile --ignore-scripts
+          ./node_modules/.bin/playwright install --with-deps chromium
+          ./node_modules/.bin/playwright test
       - id: result
         run: |
           if [ "${{ steps.policy.outcome }}" = "success" ] && [ "${{ steps.tests.outcome }}" = "success" ]; then echo "ok=true" >> "$GITHUB_OUTPUT"; else echo "ok=false" >> "$GITHUB_OUTPUT"; fi
