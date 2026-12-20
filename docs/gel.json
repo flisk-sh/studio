@@ -43,7 +43,18 @@
     "legal-pages": "report",
     "repeat-fix": "report",
     "crawl-trap": "report",
-    "agent-surface": "report"
+    "agent-surface": "report",
+    "conflict-markers": "report",
+    "mcp-server": "report",
+    "os-command-path": "report",
+    "js-regex-backtracking": "report",
+    "docker-hardening": "report",
+    "workflow-global-install": "report",
+    "workflow-job-permissions": "report",
+    "bidi-chars": "report",
+    "html-sanitization": "report",
+    "directory-policy": "report",
+    "privacy-page": "report"
   },
   "north_star": {
     "metric": "how many times smaller 25 photos (3000x2000 JPEG) get when resized to Web 1200 in the browser",
