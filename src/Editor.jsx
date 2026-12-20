@@ -92,7 +92,7 @@ export default function Editor() {
       else if (toolRef.current === 'pieces' && (e.key === 'Delete' || e.key === 'Backspace')) { e.preventDefault(); act.current.del(); }
       else if (toolRef.current === 'pieces' && e.key.startsWith('Arrow')) { e.preventDefault(); const k = e.shiftKey ? 10 : 1; act.current.nudge(e.key === 'ArrowLeft' ? -k : e.key === 'ArrowRight' ? k : 0, e.key === 'ArrowUp' ? -k : e.key === 'ArrowDown' ? k : 0); }
     };
-    const paste = (e) => { const f = [...(e.clipboardData ? e.clipboardData.files : [])].find((x) => x.type.startsWith('image/')); if (f) open(f); };
+    const paste = (e) => { const f = [...(e.clipboardData ? e.clipboardData.files : [])].find((x) => x.type.startsWith('image/')); if (f) void open(f); };
     window.addEventListener('keydown', key); window.addEventListener('paste', paste);
     return () => { window.removeEventListener('keydown', key); window.removeEventListener('paste', paste); };
   }, [undo, redo]);
@@ -211,12 +211,12 @@ export default function Editor() {
   const setA = (k) => (v) => setAdj((a) => ({...a, [k]: v}));
   const applyResize = (w) => { w = Math.min(MAX_EDGE, Math.max(1, Math.round(w))); if (w === W) return; commit(resizeCanvas(cur, w, H * w / W), `Resized to ${w} × ${Math.round(H * w / W)} px.`); };
   const cropped = crop && cur && (Math.round(crop.w) !== W || Math.round(crop.h) !== H);
-  const dropFile = (e) => { e.preventDefault(); setOver(false); open([...e.dataTransfer.files].find((f) => f.type.startsWith('image/'))); };
+  const dropFile = (e) => { e.preventDefault(); setOver(false); void open([...e.dataTransfer.files].find((f) => f.type.startsWith('image/'))); };
   const style = cur ? {width: Math.round(W * scale), height: Math.round(H * scale)} : null;
 
   return (
     <div className="ed" aria-label="Photo editor">
-      <input ref={fileRef} type="file" accept="image/*" hidden aria-label="Choose a photo to edit" onChange={(e) => { open(e.target.files[0]); e.target.value = ''; }} />
+      <input ref={fileRef} type="file" accept="image/*" hidden aria-label="Choose a photo to edit" onChange={(e) => { void open(e.target.files[0]); e.target.value = ''; }} />
       <div className="ed-bar">
         <HStack gap={2} align="center" wrap="wrap">
           <Button label={cur ? 'Open another' : 'Open photo'} size="sm" variant="secondary" icon={<PhotoIcon width="16" height="16" />} onClick={() => fileRef.current.click()} />

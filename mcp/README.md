@@ -11,6 +11,10 @@ Nothing is uploaded.
 | `pdf_info` | Pages, size, title. |
 
 New files never overwrite old ones unless you pass `overwrite: true`; a number is added to the name instead.
+The tools only read and write inside your home folder, the temp folders and the folder the server was started in,
+and never a hidden (dot) file or folder there. To allow more, such as an external disk, list the folders in
+`FLISK_STUDIO_DIRS` (separated by `:`, or `;` on Windows).
+
 For photos of documents or screenshots use `size` 1600 or more and `format: png`, or the text becomes unreadable.
 
 ## Add it

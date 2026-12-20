@@ -2,6 +2,7 @@
 // Usage: node scripts/autofix-policy.mjs <diff-file>   (a unified diff from `git diff`)
 // Exit 0 = allowed, 1 = not allowed (a human looks at it).
 import {readFileSync} from 'node:fs';
+import {resolve, sep} from 'node:path';
 
 export const MAX_CHANGED_LINES = 120;
 const ALLOWED = [/^src\//, /^tests\//];
@@ -37,7 +38,10 @@ export function check(diffText) {
 }
 
 if (process.argv[1] && process.argv[1].endsWith('autofix-policy.mjs') && process.argv[2]) {
-  const problems = check(readFileSync(process.argv[2], 'utf8'));
+  // Only a diff inside the folder it runs in: the argument must not name any other file.
+  const file = resolve(process.argv[2]);
+  if (!file.startsWith(process.cwd() + sep)) { console.log('NOT AUTO-MERGEABLE:\n- the diff file is outside the working folder'); process.exit(1); }
+  const problems = check(readFileSync(file, 'utf8'));
   if (problems.length) { console.log('NOT AUTO-MERGEABLE:\n- ' + problems.join('\n- ')); process.exit(1); }
   console.log('Allowed to auto-merge.');
 }
