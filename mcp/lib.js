@@ -1,6 +1,6 @@
 // The work behind the MCP tools. Everything runs on this computer; nothing is sent anywhere.
 import {readFile, writeFile, mkdir, access, stat} from 'node:fs/promises';
-import {basename, extname, join} from 'node:path';
+import {basename, extname, join, resolve} from 'node:path';
 import sharp from 'sharp';
 import {PDFDocument, StandardFonts, rgb, degrees} from 'pdf-lib';
 import {allowedPath} from './access.js';
