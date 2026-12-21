@@ -1,8 +1,8 @@
 // All file work runs in the browser. Nothing is uploaded.
 import JSZip from 'jszip';
 import {PDFDocument, PDFName, StandardFonts, rgb, degrees} from 'pdf-lib';
-import * as pdfjsLib from 'pdfjs-dist/build/pdf.js';
-import workerUrl from 'pdfjs-dist/build/pdf.worker.min.js?url';
+import * as pdfjsLib from 'pdfjs-dist/build/pdf.mjs';
+import workerUrl from 'pdfjs-dist/build/pdf.worker.min.mjs?url';
 
 pdfjsLib.GlobalWorkerOptions.workerSrc = workerUrl;
 export const MARK = 'flisk studio';
