@@ -63,7 +63,8 @@
     "public-tmp-dir": "report",
     "sri-integrity": "report",
     "docker-pip-binary": "report",
-    "vite-client-types": "report"
+    "vite-client-types": "report",
+    "endowment": "report"
   },
   "north_star": {
     "metric": "how many times smaller 25 photos (3000x2000 JPEG) get when resized to Web 1200 in the browser",
