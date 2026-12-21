@@ -1,10 +1,10 @@
 // North star: how much smaller Studio makes a batch of photos. 25 photos (3000x2000 JPEG, quality .92) resized to
 // "Web 1200" in the browser; value is bytes before / bytes after (the shrink factor), the baseline is 1 (no change).
-// Run: bun bench/north-star.mjs  (builds, measures in Chromium, writes bench/north-star.json)
+// Run: bun docs/bench/north-star.mjs  (builds, measures in Chromium, writes docs/bench/north-star.json)
 import {chromium} from '@playwright/test';
 import {build, preview} from 'vite';
 import {writeFileSync} from 'node:fs';
-import {give, process as processBtn, done, setSize} from '../tests/helpers.js';
+import {give, process as processBtn, done, setSize} from '../../tests/helpers.js';
 
 const PORT = 4174, N = 25;
 // Vite's own API, so no program is looked up on PATH.
