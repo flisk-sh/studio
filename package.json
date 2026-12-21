@@ -19,7 +19,7 @@
     "react-dom": "19"
   },
   "devDependencies": {
-    "@playwright/test": "1.49.1",
+    "@playwright/test": "1.66.1",
     "@vitejs/plugin-react": "^6.3.1",
     "vite": "^8.4.4"
   }
