@@ -14,7 +14,7 @@
     "@stylexjs/stylex": "^0.19.2",
     "jszip": "3.10.2",
     "pdf-lib": "1.17.1",
-    "pdfjs-dist": "3.11.174",
+    "pdfjs-dist": "4.2.67",
     "react": "19",
     "react-dom": "19"
   },
