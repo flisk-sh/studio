@@ -3,7 +3,7 @@
     "value": 3.51,
     "unit": "x smaller",
     "measuredAt": "2026-11-23",
-    "source": "bench/north-star.json"
+    "source": "docs/bench/north-star.json"
   },
   "who": {
     "value": 2,

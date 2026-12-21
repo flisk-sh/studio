@@ -63,9 +63,9 @@
       "ratio": 3,
       "better": "higher"
     },
-    "result": "bench/north-star.json",
-    "evidence": "bench/north-star.mjs",
-    "measure": "bun bench/north-star.mjs",
+    "result": "docs/bench/north-star.json",
+    "evidence": "docs/bench/north-star.mjs",
+    "measure": "bun docs/bench/north-star.mjs",
     "max_age_days": 90
   },
   "brief": {
