@@ -21,7 +21,7 @@ concurrency:
 
 jobs:
   deploy:
-    uses: flisk-sh/.github/.github/workflows/deploy-worker.yml@2adb57a5d9b69ae58ec7520e6cb7c474c292720d # main
+    uses: flisk-sh/.github/.github/workflows/deploy-worker.yml@main
     with:
       url: https://studio.flisk.si
       test: node --test scripts/*.test.mjs
