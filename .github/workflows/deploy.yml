@@ -1,5 +1,9 @@
 name: Deploy
 
+# Deploys after a merge to main through the shared deploy-worker workflow (flisk-sh/.github): it fails when the Cloudflare token
+# is missing, runs the script tests, builds, deploys with the commit as the version tag, checks the live site and rolls back a
+# deploy that broke it (ADR-0001). The browser tests run in CI.
+
 on:
   push:
     branches: [main]
@@ -17,28 +21,12 @@ concurrency:
 
 jobs:
   deploy:
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
-    env:
+    uses: flisk-sh/.github/.github/workflows/deploy-worker.yml@2adb57a5d9b69ae58ec7520e6cb7c474c292720d # main
+    with:
+      url: https://studio.flisk.si
+      test: node --test scripts/*.test.mjs
+      build: bun run build
+      database: false
+    secrets:
       CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-    steps:
-      - name: Fail when the Cloudflare token is missing
-        if: env.CLOUDFLARE_API_TOKEN == ''
-        run: echo "::error::CLOUDFLARE_API_TOKEN is not set, so nothing was deployed" && exit 1
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        if: env.CLOUDFLARE_API_TOKEN != ''
-      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2
-        if: env.CLOUDFLARE_API_TOKEN != ''
-      - run: bun install --frozen-lockfile --ignore-scripts && bun run build
-        if: env.CLOUDFLARE_API_TOKEN != ''
-      - name: Deploy, check and roll back if broken
-        if: env.CLOUDFLARE_API_TOKEN != ''
-        # Checks the live site and rolls back a deploy that broke it (flisk-sh/.github ADR-0001). Added by flisk-sh/gel.
-        uses: flisk-sh/.github/actions/safe-deploy@72b0d873614fe6a918f9e5b9025a7320661fd190 # v1.5.0 (+72b0d87)
-        with:
-          url: https://studio.flisk.si
-          deploy: |
-            npx --yes wrangler@4 deploy
-        env:
-          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
