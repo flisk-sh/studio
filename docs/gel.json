@@ -64,7 +64,10 @@
     "sri-integrity": "report",
     "docker-pip-binary": "report",
     "vite-client-types": "report",
-    "endowment": "report"
+    "endowment": "report",
+    "third-party-hosts": "report",
+    "workflow-pipe-to-shell": "report",
+    "shared-files": "report"
   },
   "north_star": {
     "metric": "how many times smaller 25 photos (3000x2000 JPEG) get when resized to Web 1200 in the browser",
