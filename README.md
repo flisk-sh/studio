@@ -52,6 +52,10 @@ The page is a React app using [Astryx](https://github.com/meta/astryx) component
 
 Issues and pull requests are welcome. Please keep it local-first: no feature should upload a visitor's files.
 
+## Privacy
+
+Your files stay in your browser. The typeface, Flisk Sans, loads from GitHub (raw.githubusercontent.com, with its stylesheet from flisk.si), so GitHub receives the visitor's IP address.
+
 ## License
 
 MIT

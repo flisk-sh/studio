@@ -121,3 +121,13 @@ test.describe('landing pages', () => {
     expect(await (await request.get('/robots.txt')).text()).toContain('Sitemap: https://studio.flisk.si/sitemap.xml');
   });
 });
+
+test.describe('typeface', () => {
+  test('the app is set in Flisk Sans and ships no Figtree font', async ({page}) => {
+    const fonts = []; page.on('request', (r) => { if (/\.woff2?(\?|$)/.test(r.url())) fonts.push(r.url()); });
+    await page.reload();
+    expect(await page.evaluate(() => getComputedStyle(document.querySelector('.task-head h2')).fontFamily)).toMatch(/^"?Flisk Sans"?,/);
+    expect(await page.evaluate(() => getComputedStyle(document.body).fontFamily)).toMatch(/^"?Flisk Sans"?,/);
+    expect(fonts.filter((u) => /figtree/i.test(u))).toEqual([]);
+  });
+});
