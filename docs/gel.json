@@ -67,7 +67,8 @@
     "endowment": "report",
     "third-party-hosts": "report",
     "workflow-pipe-to-shell": "report",
-    "shared-files": "report"
+    "shared-files": "report",
+    "shared-legal-pages": "report"
   },
   "north_star": {
     "metric": "how many times smaller 25 photos (3000x2000 JPEG) get when resized to Web 1200 in the browser",
