@@ -1,38 +1,38 @@
 {
   "what": {
-    "value": 3.51,
+    "value": 3.5,
     "unit": "x smaller",
-    "measuredAt": "2026-11-23",
+    "measuredAt": "2026-12-23",
     "source": "docs/bench/north-star.json"
   },
   "who": {
-    "value": 2,
+    "value": 16,
     "unit": "visitors",
-    "measuredAt": "2026-11-23",
+    "measuredAt": "2026-12-23",
     "source": "https://studio.flisk.si/"
   },
   "why": {
-    "value": 3.8,
+    "value": 0.93,
     "unit": "minutes",
-    "measuredAt": "2026-11-23",
+    "measuredAt": "2026-12-23",
     "source": "https://studio.flisk.si/"
   },
   "how": {
-    "value": 20,
+    "value": 68,
     "unit": "tests",
-    "measuredAt": "2026-11-23",
-    "source": "https://github.com/flisk-sh/studio/actions/runs/45195353005"
+    "measuredAt": "2026-12-23",
+    "source": "https://github.com/flisk-sh/studio/actions/runs/51220754122"
   },
   "where": {
-    "value": 5,
+    "value": 16,
     "unit": "visits",
-    "measuredAt": "2026-11-23",
+    "measuredAt": "2026-12-23",
     "source": "https://studio.flisk.si/"
   },
   "when": {
-    "value": 2.5,
+    "value": 1.0,
     "unit": "visits per visitor",
-    "measuredAt": "2026-11-23",
+    "measuredAt": "2026-12-23",
     "source": "https://studio.flisk.si/"
   }
 }
