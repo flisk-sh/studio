@@ -1,9 +1,9 @@
 {
-  "value": 3.51,
+  "value": 3.5,
   "baseline": 1,
   "unit": "x smaller",
-  "before_kb": 5022,
+  "before_kb": 4999,
   "after_kb": 1429,
-  "measuredAt": "2026-11-23T14:44:02.347Z",
+  "measuredAt": "2026-12-23T01:43:07.300Z",
   "run": "local"
 }
