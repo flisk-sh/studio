@@ -68,7 +68,16 @@
     "third-party-hosts": "report",
     "workflow-pipe-to-shell": "report",
     "shared-files": "report",
-    "shared-legal-pages": "report"
+    "shared-legal-pages": "report",
+    "stale-lockfile": "report",
+    "said-untested": "report",
+    "browser-tests-run": "report",
+    "crawl-loop": "report",
+    "redundant-npm-install": "report",
+    "file-url-path": "report",
+    "path-outside": "report",
+    "unread-page": "report",
+    "security-txt-expiry": "report"
   },
   "north_star": {
     "metric": "how many times smaller 25 photos (3000x2000 JPEG) get when resized to Web 1200 in the browser",
