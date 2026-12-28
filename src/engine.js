@@ -1,10 +1,14 @@
 // All file work runs in the browser. Nothing is uploaded.
 import JSZip from 'jszip';
 import {PDFDocument, PDFName, StandardFonts, rgb, degrees} from 'pdf-lib';
-import * as pdfjsLib from 'pdfjs-dist/build/pdf.mjs';
-import workerUrl from 'pdfjs-dist/build/pdf.worker.min.mjs?url';
+// The legacy build: the default one needs very new browsers (Map.getOrInsertComputed).
+import * as pdfjsLib from 'pdfjs-dist/legacy/build/pdf.mjs';
+import workerUrl from 'pdfjs-dist/legacy/build/pdf.worker.min.mjs?url';
 
 pdfjsLib.GlobalWorkerOptions.workerSrc = workerUrl;
+// JBIG2 and JPEG 2000 images (common in scans) are decoded by WASM files; without them such a page renders blank.
+const wasmUrl = import.meta.env.DEV ? '/node_modules/pdfjs-dist/wasm/' : '/pdfjs-wasm/';
+const openPdf = async (file) => pdfjsLib.getDocument({data: await file.arrayBuffer(), wasmUrl}).promise;
 export const MARK = 'flisk studio';
 export const FREE_FILES = 5;
 export const kb = (n) => (n / 1024).toFixed(0) + ' KB';
@@ -57,12 +61,12 @@ function resample(src, sx, sy, sw, sh, w, h, white) {
 
 // A small picture of page 1 plus the page count, for the list of picked files.
 export async function pdfThumb(file) {
-  const src = await pdfjsLib.getDocument({data: await file.arrayBuffer()}).promise;
+  const src = await openPdf(file);
   const pg = await src.getPage(1), base = pg.getViewport({scale: 1}), vp = pg.getViewport({scale: 120 / base.width});
   const c = document.createElement('canvas'); c.width = vp.width; c.height = vp.height;
   await pg.render({canvasContext: c.getContext('2d'), viewport: vp}).promise;
   const out = {url: c.toDataURL('image/jpeg', 0.7), pages: src.numPages};
-  await src.destroy(); return out;
+  await src.loadingTask.destroy(); return out;
 }
 
 const FORMATS = {jpg: {mime: 'image/jpeg', ext: '.jpg'}, png: {mime: 'image/png', ext: '.png'}, webp: {mime: 'image/webp', ext: '.webp'}};
@@ -134,7 +138,7 @@ export async function pdfBatch(files, o, say) {
       // Shrink: redraw each page as a JPEG. That strips hidden text and metadata; text is no longer selectable.
       // If that would come out bigger than the original (already-compressed scans, text PDFs), try less detail, step by step,
       // and keep the original only if even the lowest step is bigger.
-      const src = await pdfjsLib.getDocument({data: await f.arrayBuffer()}).promise;
+      const src = await openPdf(f);
       const tiers = o.flatten ? [[2, o.quality / 100]] : shrinkTiers(o.quality);
       const total = src.numPages;
       const LANES = Math.max(2, Math.min(4, (navigator.hardwareConcurrency || 4) - 1));
@@ -171,7 +175,7 @@ export async function pdfBatch(files, o, say) {
         if (!o.flatten && made.size >= f.size) continue;
         blob = made; if (t > 0) lowered++;
       }
-      await src.destroy();
+      await src.loadingTask.destroy();
       if (!blob) {
         // Last step: keep the text selectable, but repack the file (object streams) and drop metadata. Use it only if it is smaller.
         const keep = await PDFDocument.load(await f.arrayBuffer(), {ignoreEncryption: true, updateMetadata: false});
