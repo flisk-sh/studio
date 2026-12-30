@@ -88,9 +88,9 @@ export default function Editor() {
   useEffect(() => {
     const key = (e) => {
       if (/^(INPUT|TEXTAREA)$/.test(e.target.tagName) && e.target.type !== 'range') return;
-      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'z') { e.preventDefault(); e.shiftKey ? redo() : undo(); }
+      if ((e.metaKey || e.ctrlKey) && e.key?.toLowerCase() === 'z') { e.preventDefault(); e.shiftKey ? redo() : undo(); }
       else if (toolRef.current === 'pieces' && (e.key === 'Delete' || e.key === 'Backspace')) { e.preventDefault(); act.current.del(); }
-      else if (toolRef.current === 'pieces' && e.key.startsWith('Arrow')) { e.preventDefault(); const k = e.shiftKey ? 10 : 1; act.current.nudge(e.key === 'ArrowLeft' ? -k : e.key === 'ArrowRight' ? k : 0, e.key === 'ArrowUp' ? -k : e.key === 'ArrowDown' ? k : 0); }
+      else if (toolRef.current === 'pieces' && e.key?.startsWith('Arrow')) { e.preventDefault(); const k = e.shiftKey ? 10 : 1; act.current.nudge(e.key === 'ArrowLeft' ? -k : e.key === 'ArrowRight' ? k : 0, e.key === 'ArrowUp' ? -k : e.key === 'ArrowDown' ? k : 0); }
     };
     const paste = (e) => { const f = [...(e.clipboardData ? e.clipboardData.files : [])].find((x) => x.type.startsWith('image/')); if (f) void open(f); };
     window.addEventListener('keydown', key); window.addEventListener('paste', paste);
