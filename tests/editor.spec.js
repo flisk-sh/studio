@@ -135,7 +135,8 @@ test.describe('editor', () => {
     await twin(page); await removeBg(page);
     expect((await px(page, 5, 5))[3]).toBe(0);
     await page.getByRole('button', {name: 'Put background back'}).click();
-    expect((await px(page, 5, 5))[3]).toBe(255);
+    // "Move pieces" is open by now: it can still paint the pieces of the last picture before it paints the new one
+    await expect.poll(async () => (await px(page, 5, 5))[3]).toBe(255);
   });
   test('the brush restores the background only where you paint', async ({page}) => {
     await twin(page); await removeBg(page); await tool(page, 'Brush');
@@ -147,6 +148,6 @@ test.describe('editor', () => {
   test('a colour can be put behind the removed background', async ({page}) => {
     await twin(page); await removeBg(page);
     await page.getByRole('button', {name: 'Put black behind the picture'}).click();
-    const c = await px(page, 5, 5); expect(c[3]).toBe(255); expect(c[0]).toBe(0);
+    await expect.poll(async () => { const c = await px(page, 5, 5); return [c[0], c[3]]; }).toEqual([0, 255]);
   });
 });
